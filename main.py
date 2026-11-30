@@ -4,6 +4,7 @@ import altair as alt
 
 st.set_page_config(layout="wide")
 st.title("👘 유카타 트렌드 분석 (1929~1930년 & 2021·2025년)")
+st.caption("💡 차트 위에서 마우스 휠로 확대/축소, 드래그로 이동, 더블클릭으로 원래 크기로 초기화할 수 있습니다.")
 
 d1 = pd.DataFrame({
     "항목": ["남색", "검정", "보라", "핑크", "하늘색", "파랑", "빨강", "흰색", "초록"],
@@ -82,29 +83,8 @@ def plot(df, title, cols, g="연령대"):
     chart = (bars + text).properties(
         title=alt.TitleParams(title, fontSize=16, anchor="start"),
         height=alt.Step(max(16 * len(cols) + 18, 55))
-    )
+    ).interactive()
 
     st.altair_chart(chart, use_container_width=True)
     with st.expander(f"📋 {title} 상세 표 보기"):
-        st.dataframe(t[["항목", "합계"] + cols], hide_index=True, use_container_width=True)
-
-if "1929" in m:
-    s = st.sidebar.multiselect("세부 연도", ["1929년", "1930년"], default=["1929년", "1930년"])
-    if s:
-        c1, c2 = st.columns(2)
-        with c1:
-            plot(d4_p, "1929~1930년 유행 유카타 무늬", s, "연도")
-        with c2:
-            plot(d4_c, "1929~1930년 유행 유카타 색상", s, "연도")
-else:
-    ages = ["20대", "30대", "40대", "50대", "60대"]
-    s = st.sidebar.multiselect("연령대", ages, default=ages)
-    if s:
-        if "2021" in m:
-            c1, c2 = st.columns(2)
-            with c1:
-                plot(d1, "2021년 선호 색상", s)
-            with c2:
-                plot(d2, "2021년 선호 무늬", s)
-        else:
-            plot(d3, "2025년 유카타 색상", s)
+        st.dataframe(t[["항목", "합계"] + cols], hide_index=True, use
