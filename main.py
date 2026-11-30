@@ -19,11 +19,22 @@ def plot(df, title, cols, g="연령대"):
     ml = t.melt(["항목", "합계"], cols, g, "수치")
     c1, c2 = st.columns([3, 2])
     with c1:
-        c = alt.Chart(ml).mark_bar(size=12, cornerRadiusEnd=2).encode(
-            x=alt.X("수치:Q", title=None),
-            y=alt.Y("항목:N", sort=t["항목"].tolist(), title=None, scale=alt.Scale(paddingInner=0.25)),
-            yOffset=alt.YOffset(f"{g}:N", sort=cols),
-            color=alt.Color(f"{g}:N", legend=alt.Legend(orient="top", title=None)),
-            tooltip=["항목", g, "수치"]
+        c = alt.Chart(ml).mark_bar(size=12).encode(
+            x="수치:Q", y=alt.Y("항목:N", sort=t["항목"].tolist()),
+            yOffset=f"{g}:N", color=f"{g}:N"
         ).properties(title=title, height=620).interactive()
-        st.altair_chart(c, use_container_width
+        st.altair_chart(c, use_container_width=True)
+    with c2:
+        st.dataframe(t[["항목", "합계"] + cols], hide_index=True, height=580)
+    st.divider()
+
+if "1929" in m:
+    s = st.sidebar.multiselect("연도", ["1929년", "1930년"], default=["1929년", "1930년"])
+    if s: plot(d4, "1929~1930년 무늬·색상", s, "연도")
+else:
+    s = st.sidebar.multiselect("연령대", ["20대", "30대", "40대", "50대", "60대"], default=["20대", "30대", "40대", "50대", "60대"])
+    if s:
+        if "2021" in m:
+            plot(d1, "2021년 색상", s)
+            plot(d2, "2021년 무늬", s)
+        else: plot(d3, "2025년 색상", s)
