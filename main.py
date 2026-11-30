@@ -50,24 +50,29 @@ def plot(df, title, cols, g="연령대"):
     t = df.copy()
     t["합계"] = t[cols].sum(axis=1)
     t = t.sort_values("합계", ascending=False)
+    order = t["항목"].tolist()
     ml = t.melt(["항목", "합계"], cols, g, "수치")
     c = alt.Chart(ml).mark_bar().encode(
-        x="sum(수치):Q", y=alt.Y("항목:N", sort="-x"), color=f"{g}:N"
-    ).properties(title=title, height=340)
+        x=alt.X("수치:Q", title="수치"),
+        y=alt.Y("항목:N", sort=order, title="항목"),
+        yOffset=alt.YOffset(f"{g}:N"),
+        color=alt.Color(f"{g}:N", title=g),
+        tooltip=["항목", g, "수치", "합계"]
+    ).properties(title=title, height=450)
     st.altair_chart(c, use_container_width=True)
     st.dataframe(t[["항목", "합계"] + cols], hide_index=True)
 
 if "1929" in m:
     s = st.sidebar.multiselect("세부 연도", ["1929년", "1930년"], default=["1929년", "1930년"])
     if s:
-        plot(d4_p, "1929~1930년 유행 유카타 무늬 (내림차순)", s, "연도")
-        plot(d4_c, "1929~1930년 유행 유카타 색상 (내림차순)", s, "연도")
+        plot(d4_p, "1929~1930년 유행 유카타 무늬 (군집·내림차순)", s, "연도")
+        plot(d4_c, "1929~1930년 유행 유카타 색상 (군집·내림차순)", s, "연도")
 else:
     ages = ["20대", "30대", "40대", "50대", "60대"]
     s = st.sidebar.multiselect("연령대", ages, default=ages)
     if s:
         if "2021" in m:
-            plot(d1, "2021년 선호 색상 (내림차순)", s)
-            plot(d2, "2021년 선호 무늬 (내림차순)", s)
+            plot(d1, "2021년 선호 색상 (군집·내림차순)", s)
+            plot(d2, "2021년 선호 무늬 (군집·내림차순)", s)
         else:
-            plot(d3, "2025년 유카타 색상 (내림차순)", s)
+            plot(d3, "2025년 유카타 색상 (군집·내림차순)", s)
