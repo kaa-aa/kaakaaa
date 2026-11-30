@@ -52,27 +52,59 @@ def plot(df, title, cols, g="연령대"):
     t = t.sort_values("합계", ascending=False)
     order = t["항목"].tolist()
     ml = t.melt(["항목", "합계"], cols, g, "수치")
-    c = alt.Chart(ml).mark_bar().encode(
-        x=alt.X("수치:Q", title="수치"),
-        y=alt.Y("항목:N", sort=order, title="항목"),
-        yOffset=alt.YOffset(f"{g}:N"),
-        color=alt.Color(f"{g}:N", title=g),
+
+    base = alt.Chart(ml).encode(
+        x=alt.X("수치:Q", title="득표수 / 지수", scale=alt.Scale(padding=15)),
+        y=alt.Y(
+            "항목:N",
+            sort=order,
+            title=None,
+            axis=alt.Axis(labelFontSize=13, labelFontWeight="bold", grid=True, gridDash=[2, 2])
+        ),
+        yOffset=alt.YOffset(f"{g}:N", sort=cols)
+    )
+
+    bars = base.mark_bar(cornerRadiusEnd=3, height=13).encode(
+        color=alt.Color(
+            f"{g}:N",
+            sort=cols,
+            title=g,
+            scale=alt.Scale(scheme="tableau10"),
+            legend=alt.Legend(orient="top", titleFontSize=12, labelFontSize=12)
+        ),
         tooltip=["항목", g, "수치", "합계"]
-    ).properties(title=title, height=450)
-    st.altair_chart(c, use_container_width=True)
-    st.dataframe(t[["항목", "합계"] + cols], hide_index=True)
+    )
+
+    text = base.mark_text(align="left", baseline="middle", dx=4, fontSize=11).encode(
+        text=alt.Text("수치:Q")
+    )
+
+    chart = (bars + text).properties(
+        title=alt.TitleParams(title, fontSize=16, anchor="start"),
+        height=alt.Step(max(16 * len(cols) + 18, 55))
+    )
+
+    st.altair_chart(chart, use_container_width=True)
+    with st.expander(f"📋 {title} 상세 표 보기"):
+        st.dataframe(t[["항목", "합계"] + cols], hide_index=True, use_container_width=True)
 
 if "1929" in m:
     s = st.sidebar.multiselect("세부 연도", ["1929년", "1930년"], default=["1929년", "1930년"])
     if s:
-        plot(d4_p, "1929~1930년 유행 유카타 무늬 (군집·내림차순)", s, "연도")
-        plot(d4_c, "1929~1930년 유행 유카타 색상 (군집·내림차순)", s, "연도")
+        c1, c2 = st.columns(2)
+        with c1:
+            plot(d4_p, "1929~1930년 유행 유카타 무늬", s, "연도")
+        with c2:
+            plot(d4_c, "1929~1930년 유행 유카타 색상", s, "연도")
 else:
     ages = ["20대", "30대", "40대", "50대", "60대"]
     s = st.sidebar.multiselect("연령대", ages, default=ages)
     if s:
         if "2021" in m:
-            plot(d1, "2021년 선호 색상 (군집·내림차순)", s)
-            plot(d2, "2021년 선호 무늬 (군집·내림차순)", s)
+            c1, c2 = st.columns(2)
+            with c1:
+                plot(d1, "2021년 선호 색상", s)
+            with c2:
+                plot(d2, "2021년 선호 무늬", s)
         else:
-            plot(d3, "2025년 유카타 색상 (군집·내림차순)", s)
+            plot(d3, "2025년 유카타 색상", s)
