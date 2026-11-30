@@ -12,27 +12,31 @@ d4 = pd.DataFrame({"항목": ["모던도안", "화초무늬", "기하학풍", "�
 
 m = st.sidebar.radio("선택", ["2021년", "2025년", "1929~1930년"])
 
-def plot(df, title, cols, g="연령대", h=320):
+def plot(df, title, cols, g="연령대"):
     t = df.copy()
     t["합계"] = t[cols].sum(axis=1)
     t = t.sort_values("합계", ascending=False)
     ml = t.melt(["항목", "합계"], cols, g, "수치")
-    c = alt.Chart(ml).mark_bar().encode(
-        x=alt.X("수치:Q", title=None), y=alt.Y("항목:N", sort=t["항목"].tolist(), title=None),
-        yOffset=f"{g}:N", color=alt.Color(f"{g}:N", legend=alt.Legend(orient="top", title=None)),
-        tooltip=["항목", g, "수치"]
-    ).properties(title=title, height=h).interactive()
-    st.altair_chart(c, use_container_width=True)
-    st.dataframe(t[["항목", "합계"] + cols], hide_index=True, height=210, use_container_width=True)
+    c1, c2 = st.columns([3, 2])
+    with c1:
+        c = alt.Chart(ml).mark_bar().encode(
+            x=alt.X("수치:Q", title=None), y=alt.Y("항목:N", sort=t["항목"].tolist(), title=None),
+            yOffset=f"{g}:N", color=alt.Color(f"{g}:N", legend=alt.Legend(orient="top", title=None)),
+            tooltip=["항목", g, "수치"]
+        ).properties(title=title, height=430).interactive()
+        st.altair_chart(c, use_container_width=True)
+    with c2:
+        st.markdown(f"**📋 {title} 상세 표**")
+        st.dataframe(t[["항목", "합계"] + cols], hide_index=True, height=390, use_container_width=True)
+    st.divider()
 
 if "1929" in m:
     s = st.sidebar.multiselect("연도", ["1929년", "1930년"], default=["1929년", "1930년"])
-    if s: plot(d4, "1929~1930년 무늬·색상", s, "연도", 360)
+    if s: plot(d4, "1929~1930년 무늬·색상", s, "연도")
 else:
     s = st.sidebar.multiselect("연령대", ["20대", "30대", "40대", "50대", "60대"], default=["20대", "30대", "40대", "50대", "60대"])
     if s:
         if "2021" in m:
-            c1, c2 = st.columns(2)
-            with c1: plot(d1, "2021년 색상", s)
-            with c2: plot(d2, "2021년 무늬", s)
+            plot(d1, "2021년 색상", s)
+            plot(d2, "2021년 무늬", s)
         else: plot(d3, "2025년 색상", s)
