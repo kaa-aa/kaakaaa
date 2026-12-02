@@ -3,41 +3,39 @@ import pandas as pd
 import altair as alt
 
 st.set_page_config(layout="wide")
-st.markdown("### 🎀 유카타 20·30대 귀여운 캐릭터 트렌드")
+st.markdown("### 🩹 유카타 20~60대 마스킹 테이프 & 패턴 트렌드")
 
-emo = {"남색": "🐰", "검정": "🐱", "보라": "🐻", "핑크": "🐷", "하늘": "🐳", "파랑": "🐬", "빨강": "🦊", "흰색": "🐣", "초록": "🐸", "무지": "🐻", "벚꽃": "🐰", "동백": "🦊", "모란": "🐱", "나비": "🦋", "창포": "🐸", "봉황": "🐣", "송죽매": "🐼", "부채": "🐨"}
+d1 = pd.DataFrame({"항목": ["남색", "검정", "보라", "핑크", "하늘", "파랑", "빨강", "흰색", "초록"], "20대": [8, 5, 3, 8, 7, 4, 5, 2, 1], "30대": [12, 7, 6, 6, 5, 5, 4, 2, 2], "40대": [10, 6, 6, 4, 4, 4, 3, 2, 2], "50대": [7, 4, 4, 2, 2, 2, 2, 1, 1], "60대": [4, 2, 3, 1, 1, 1, 1, 0, 1]})
+d2 = pd.DataFrame({"항목": ["무지", "벚꽃", "동백", "모란", "나비", "창포", "봉황", "송죽매", "부채"], "20대": [9, 8, 7, 6, 4, 1, 1, 1, 1], "30대": [10, 8, 6, 6, 4, 2, 2, 2, 2], "40대": [7, 6, 5, 5, 2, 3, 2, 2, 2], "50대": [4, 4, 3, 3, 1, 2, 2, 2, 2], "60대": [2, 2, 2, 2, 1, 1, 1, 1, 1]})
+d3 = pd.DataFrame({"항목": ["남색", "검정", "파랑", "하늘", "보라", "흰색", "초록", "핑크", "빨강"], "20대": [14, 7, 6, 7, 3, 5, 2, 4, 2], "30대": [18, 8, 7, 6, 5, 4, 3, 2, 1], "40대": [16, 6, 6, 4, 5, 3, 2, 1, 1], "50대": [11, 4, 4, 2, 3, 1, 1, 0, 0], "60대": [7, 2, 2, 1, 2, 1, 1, 0, 0]})
+d4 = pd.DataFrame({"항목": ["모던도안", "화초무늬", "기하학풍", "쪽빛바탕", "백청대비"], "1929년": [45, 40, 35, 50, 45], "1930년": [55, 45, 45, 45, 50]})
 
-d1 = pd.DataFrame({"항목": ["남색", "검정", "보라", "핑크", "하늘", "파랑", "빨강", "흰색", "초록"], "20대": [8, 5, 3, 8, 7, 4, 5, 2, 1], "30대": [12, 7, 6, 6, 5, 5, 4, 2, 2]})
-d2 = pd.DataFrame({"항목": ["무지", "벚꽃", "동백", "모란", "나비", "창포", "봉황", "송죽매", "부채"], "20대": [9, 8, 7, 6, 4, 1, 1, 1, 1], "30대": [10, 8, 6, 6, 4, 2, 2, 2, 2]})
-d3 = pd.DataFrame({"항목": ["남색", "검정", "파랑", "하늘", "보라", "흰색", "초록", "핑크", "빨강"], "20대": [14, 7, 6, 7, 3, 5, 2, 4, 2], "30대": [18, 8, 7, 6, 5, 4, 3, 2, 1]})
+m = st.sidebar.radio("연도", ["2021년", "2025년", "1929~1930년"])
 
-m = st.sidebar.radio("연도", ["2021년", "2025년"])
-s = st.sidebar.multiselect("연령대", ["20대", "30대"], default=["20대", "30대"])
-
-def plot(df, title):
+def plot(df, title, cols, g="연령대"):
     t = df.copy()
-    t["합계"] = t[s].sum(axis=1)
+    t["합계"] = t[cols].sum(axis=1)
     t = t.sort_values("합계", ascending=False)
-    t["캐릭터"] = t["항목"].map(emo)
-    ml = t.melt(["항목", "캐릭터", "합계"], s, "연령대", "수치")
+    ml = t.melt(["항목", "합계"], cols, g, "수치")
     c1, c2 = st.columns([3, 2])
     with c1:
         b = alt.Chart(ml).encode(
-            x=alt.X("수치:Q", scale=alt.Scale(padding=25)),
-            y=alt.Y("항목:N", sort=t["항목"].tolist()),
-            yOffset="연령대:N"
+            x=alt.X("수치:Q", title=None),
+            y=alt.Y("항목:N", sort=t["항목"].tolist(), title=None),
+            yOffset=alt.YOffset(f"{g}:N", sort=cols)
         )
-        c = (b.mark_bar(size=16, cornerRadiusEnd=8).encode(
-            color=alt.Color("연령대:N", scale=alt.Scale(range=["#FF9AA2", "#B5EAD7"]))
-        ) + b.mark_text(align="left", dx=5, fontSize=16).encode(text="캐릭터:N")
-        ).properties(title=title, height=480).interactive()
+        tape = b.mark_bar(size=13, opacity=0.78, stroke="#ffffff", strokeWidth=1.5, strokeDash=[3, 2]).encode(
+            color=alt.Color(f"{g}:N", scale=alt.Scale(range=["#FF9AA2", "#FFDAC1", "#B5EAD7", "#C7CEEA", "#E2F0CB"])),
+            tooltip=["항목", g, "수치"]
+        )
+        pat = b.mark_text(align="right", dx=-4, size=10, color="#555555").encode(
+            text=alt.condition(alt.datum.수치 > 0, alt.value("✦ ･ ✦"), alt.value(""))
+        )
+        c = (tape + pat).properties(title=title, height=620).interactive()
         st.altair_chart(c, use_container_width=True)
     with c2:
-        st.dataframe(t[["캐릭터", "항목", "합계"] + s], hide_index=True, height=440)
+        st.dataframe(t[["항목", "합계"] + cols], hide_index=True, height=580)
     st.divider()
 
-if s:
-    if "2021" in m:
-        plot(d1, "2021년 20·30대 색상")
-        plot(d2, "2021년 20·30대 무늬")
-    else: plot(d3, "2025년 20·30대 색상")
+if "1929" in m:
+    s = st.sidebar.multiselect("연도", ["
