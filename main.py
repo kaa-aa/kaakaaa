@@ -3,7 +3,7 @@ import pandas as pd
 import altair as alt
 
 st.set_page_config(layout="wide")
-st.markdown("### 🩹 유카타 20~60대 마스킹 테이프 & 패턴 트렌드")
+st.markdown("### 🩹 유카타 마스킹 테이프 & 패턴 트렌드")
 
 d1 = pd.DataFrame({"항목": ["남색", "검정", "보라", "핑크", "하늘", "파랑", "빨강", "흰색", "초록"], "20대": [8, 5, 3, 8, 7, 4, 5, 2, 1], "30대": [12, 7, 6, 6, 5, 5, 4, 2, 2], "40대": [10, 6, 6, 4, 4, 4, 3, 2, 2], "50대": [7, 4, 4, 2, 2, 2, 2, 1, 1], "60대": [4, 2, 3, 1, 1, 1, 1, 0, 1]})
 d2 = pd.DataFrame({"항목": ["무지", "벚꽃", "동백", "모란", "나비", "창포", "봉황", "송죽매", "부채"], "20대": [9, 8, 7, 6, 4, 1, 1, 1, 1], "30대": [10, 8, 6, 6, 4, 2, 2, 2, 2], "40대": [7, 6, 5, 5, 2, 3, 2, 2, 2], "50대": [4, 4, 3, 3, 1, 2, 2, 2, 2], "60대": [2, 2, 2, 2, 1, 1, 1, 1, 1]})
@@ -19,23 +19,20 @@ def plot(df, title, cols, g="연령대"):
     ml = t.melt(["항목", "합계"], cols, g, "수치")
     c1, c2 = st.columns([3, 2])
     with c1:
-        b = alt.Chart(ml).encode(
-            x=alt.X("수치:Q", title=None),
-            y=alt.Y("항목:N", sort=t["항목"].tolist(), title=None),
-            yOffset=alt.YOffset(f"{g}:N", sort=cols)
-        )
-        tape = b.mark_bar(size=13, opacity=0.78, stroke="#ffffff", strokeWidth=1.5, strokeDash=[3, 2]).encode(
-            color=alt.Color(f"{g}:N", scale=alt.Scale(range=["#FF9AA2", "#FFDAC1", "#B5EAD7", "#C7CEEA", "#E2F0CB"])),
-            tooltip=["항목", g, "수치"]
-        )
-        pat = b.mark_text(align="right", dx=-4, size=10, color="#555555").encode(
-            text=alt.condition(alt.datum.수치 > 0, alt.value("✦ ･ ✦"), alt.value(""))
-        )
-        c = (tape + pat).properties(title=title, height=620).interactive()
-        st.altair_chart(c, use_container_width=True)
-    with c2:
-        st.dataframe(t[["항목", "합계"] + cols], hide_index=True, height=580)
+        b = alt.Chart(ml).encode(x="수치:Q", y=alt.Y("항목:N", sort=t["항목"].tolist()), yOffset=f"{g}:N")
+        tp = b.mark_bar(size=13, opacity=0.78, stroke="#fff", strokeDash=[3, 2]).encode(color=alt.Color(f"{g}:N", scale=alt.Scale(range=["#FF9AA2", "#FFDAC1", "#B5EAD7", "#C7CEEA", "#E2F0CB"])))
+        pt = b.mark_text(align="right", dx=-4, size=10, color="#555").encode(text=alt.condition(alt.datum.수치 > 0, alt.value("✦･✦"), alt.value("")))
+        st.altair_chart((tp + pt).properties(title=title, height=620).interactive(), use_container_width=True)
+    with c2: st.dataframe(t[["항목", "합계"] + cols], hide_index=True, height=580)
     st.divider()
 
 if "1929" in m:
-    s = st.sidebar.multiselect("연도", ["
+    s = st.sidebar.multiselect("연도", ["1929년", "1930년"], default=["1929년", "1930년"])
+    if s: plot(d4, "1929~1930년 무늬·색상", s, "연도")
+else:
+    s = st.sidebar.multiselect("연령대", ["20대", "30대", "40대", "50대", "60대"], default=["20대", "30대", "40대", "50대", "60대"])
+    if s:
+        if "2021" in m:
+            plot(d1, "2021년 색상", s)
+            plot(d2, "2021년 무늬", s)
+        else: plot(d3, "2025년 색상", s)
