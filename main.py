@@ -10,7 +10,7 @@ d2 = pd.DataFrame({"항목":["무지","벚꽃","동백","모란","나비","창�
 d3 = pd.DataFrame({"항목":["남색","검정","파랑","하늘","보라","흰색","초록","핑크","빨강"],"20대":[14,7,6,7,3,5,2,4,2],"30대":[18,8,7,6,5,4,3,2,1],"40대":[16,6,6,4,5,3,2,1,1],"50대":[11,4,4,2,3,1,1,0,0],"60대":[7,2,2,1,2,1,1,0,0]})
 d4 = pd.DataFrame({"항목":["모던도안","화초무늬","기하학풍","쪽빛바탕","백청대비"],"1929년":[45,40,35,50,45],"1930년":[55,45,45,45,50]})
 
-st.markdown('<svg width="0" height="0"><defs><pattern id="p0" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#FF9AA2" opacity="0.7"/><text x="0" y="13" font-size="13">🐰</text></pattern><pattern id="p1" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#FFDAC1" opacity="0.7"/><text x="0" y="13" font-size="13">🐱</text></pattern><pattern id="p2" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#B5EAD7" opacity="0.7"/><text x="0" y="13" font-size="13">🐻</text></pattern><pattern id="p3" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#C7CEEA" opacity="0.7"/><text x="0" y="13" font-size="13">🦊</text></pattern><pattern id="p4" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#E2F0CB" opacity="0.7"/><text x="0" y="13" font-size="13">🐼</text></pattern></defs></svg>', unsafe_allow_html=True)
+st.markdown('<svg width="0" height="0"><defs><pattern id="p0" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#FF9AA2" opacity="0.72"/><text x="2" y="15" font-size="14">🐰</text></pattern><pattern id="p1" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#FFDAC1" opacity="0.72"/><text x="2" y="15" font-size="14">🐱</text></pattern><pattern id="p2" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#B5EAD7" opacity="0.72"/><text x="2" y="15" font-size="14">🐻</text></pattern><pattern id="p3" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#C7CEEA" opacity="0.72"/><text x="2" y="15" font-size="14">🦊</text></pattern><pattern id="p4" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#E2F0CB" opacity="0.72"/><text x="2" y="15" font-size="14">🐼</text></pattern></defs></svg>', unsafe_allow_html=True)
 
 m = st.sidebar.radio("선택", ["2021년", "2025년", "1929~1930년"])
 
@@ -21,9 +21,9 @@ def plot(df, title, cols, g="연령대"):
     ml = t.melt(["항목", "합계"], cols, g, "수치")
     c1, c2 = st.columns([3, 2])
     with c1:
-        c = alt.Chart(ml).mark_bar(size=16, stroke="#fff", strokeDash=[3,2]).encode(x="수치:Q", y=alt.Y("항목:N", sort=t["항목"].tolist()), yOffset=f"{g}:N", color=alt.Color(f"{g}:N", scale=alt.Scale(domain=cols, range=[f"url(#p{i})" for i in range(len(cols))]))).properties(title=title, height=620).interactive()
+        c = alt.Chart(ml).mark_bar(size=18, stroke="#fff", strokeDash=[3,2]).encode(x="수치:Q", y=alt.Y("항목:N", sort=t["항목"].tolist()), yOffset=f"{g}:N", color=alt.Color(f"{g}:N", scale=alt.Scale(domain=cols, range=[f"url(#p{i})" for i in range(len(cols))]))).properties(title=title, height=680).interactive()
         st.altair_chart(c, use_container_width=True)
-    with c2: st.dataframe(t[["항목", "합계"] + cols], hide_index=True, height=580)
+    with c2: st.dataframe(t[["항목", "합계"] + cols], hide_index=True, height=630)
     st.divider()
 
 if "1929" in m:
