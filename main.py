@@ -18,12 +18,13 @@ def plot(df, title, cols, g="연령대"):
     t["합계"] = t[cols].sum(axis=1)
     t = t.sort_values("합계", ascending=False)
     ml = t.melt(["항목", "합계"], cols, g, "수치")
-    rows = [{"항목":r["항목"],g:r[g],"x":i-0.5,"동물":emo[r[g]]} for _,r in ml.iterrows() for i in range(1,int(r["수치"])+1)]
+    ml["띠"] = ml.apply(lambda r: emo[r[g]] * int(r["수치"]), axis=1)
     c1, c2 = st.columns([3, 2])
     with c1:
-        tp = alt.Chart(ml).mark_bar(size=14, opacity=0.65, stroke="#fff", strokeDash=[3,2]).encode(x="수치:Q", y=alt.Y("항목:N", sort=t["항목"].tolist()), yOffset=f"{g}:N", color=alt.Color(f"{g}:N", scale=alt.Scale(range=["#FF9AA2","#FFDAC1","#B5EAD7","#C7CEEA","#E2F0CB"])))
-        ic = alt.Chart(pd.DataFrame(rows)).mark_text(size=11).encode(x="x:Q", y=alt.Y("항목:N", sort=t["항목"].tolist()), yOffset=f"{g}:N", text="동물:N")
-        st.altair_chart((tp + ic).properties(title=title, height=620).interactive(), use_container_width=True)
+        b = alt.Chart(ml).encode(x="수치:Q", y=alt.Y("항목:N", sort=t["항목"].tolist()), yOffset=f"{g}:N")
+        tp = b.mark_bar(size=15, opacity=0.65, stroke="#fff", strokeDash=[3,2]).encode(color=alt.Color(f"{g}:N", scale=alt.Scale(range=["#FF9AA2","#FFDAC1","#B5EAD7","#C7CEEA","#E2F0CB"])))
+        tx = b.mark_text(align="left", dx=2, size=12).encode(x=alt.value(0), text="띠:N")
+        st.altair_chart((tp + tx).properties(title=title, height=620).interactive(), use_container_width=True)
     with c2: st.dataframe(t[["항목", "합계"] + cols], hide_index=True, height=580)
     st.divider()
 
