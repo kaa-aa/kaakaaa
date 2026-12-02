@@ -5,7 +5,7 @@ import altair as alt
 st.set_page_config(layout="wide")
 st.markdown('''<style>
 .stApp{background:radial-gradient(circle at center,#FFFFFF 50%,#FF85A1 100%)!important}
-.stApp::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#FF85A1 1.2px,transparent 1.2px),radial-gradient(#FFD166 1.5px,transparent 1.5px),radial-gradient(#FFFFFF 1.5px,transparent 1.5px);background-size:90px 90px,130px 130px,70px 70px;background-position:15px 25px,60px 80px,40px 10px;opacity:.75}
+.stApp::before{content:"";position:fixed;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Ctext x='25' y='45' fill='%23FF85A1' font-size='14'%3E✦%3C/text%3E%3Ctext x='185' y='30' fill='%23FFD166' font-size='10'%3E★%3C/text%3E%3Ctext x='330' y='75' fill='%23FFFFFF' font-size='16'%3E✧%3C/text%3E%3Ctext x='95' y='140' fill='%23FFD166' font-size='13'%3E✦%3C/text%3E%3Ctext x='260' y='165' fill='%23FF85A1' font-size='9'%3E★%3C/text%3E%3Ctext x='40' y='245' fill='%23FFFFFF' font-size='15'%3E✦%3C/text%3E%3Ctext x='150' y='280' fill='%23FF85A1' font-size='11'%3E✧%3C/text%3E%3Ctext x='355' y='230' fill='%23FFD166' font-size='15'%3E★%3C/text%3E%3Ctext x='215' y='360' fill='%23FFFFFF' font-size='12'%3E✦%3C/text%3E%3Ctext x='75' y='375' fill='%23FFD166' font-size='10'%3E✧%3C/text%3E%3Ctext x='310' y='340' fill='%23FF85A1' font-size='14'%3E★%3C/text%3E%3C/svg%3E");opacity:.85}
 .block-container{max-width:1600px;padding-top:2rem}
 </style>''', unsafe_allow_html=True)
 
@@ -43,6 +43,4 @@ if s:
         st.dataframe(table1[["항목","합계"] + s], hide_index=True, use_container_width=True)
     with col2:
         st.markdown("#### 2025년 데이터")
-        st.dataframe(table2[["항목","합계"] + s], hide_index=True, use_container_width=True)
-else:
-    st.info("왼쪽에서 연령대를 하나 이상 선택해 주세요.")
+        st.dataframe(table2[["항목","합계"] + s], hide_index=True, use_container_width
