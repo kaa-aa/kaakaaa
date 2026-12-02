@@ -4,8 +4,8 @@ import altair as alt
 
 st.set_page_config(layout="wide")
 st.markdown('''<style>
-.stApp{background:radial-gradient(circle at center,#FFFFFF 50%,#FF85A1 100%)!important}
-.stApp::before{content:"";position:fixed;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Ctext x='25' y='45' fill='%23FF85A1' font-size='14'%3E✦%3C/text%3E%3Ctext x='185' y='30' fill='%23FFD166' font-size='10'%3E★%3C/text%3E%3Ctext x='330' y='75' fill='%23FFFFFF' font-size='16'%3E✧%3C/text%3E%3Ctext x='95' y='140' fill='%23FFD166' font-size='13'%3E✦%3C/text%3E%3Ctext x='260' y='165' fill='%23FF85A1' font-size='9'%3E★%3C/text%3E%3Ctext x='40' y='245' fill='%23FFFFFF' font-size='15'%3E✦%3C/text%3E%3Ctext x='150' y='280' fill='%23FF85A1' font-size='11'%3E✧%3C/text%3E%3Ctext x='355' y='230' fill='%23FFD166' font-size='15'%3E★%3C/text%3E%3Ctext x='215' y='360' fill='%23FFFFFF' font-size='12'%3E✦%3C/text%3E%3Ctext x='75' y='375' fill='%23FFD166' font-size='10'%3E✧%3C/text%3E%3Ctext x='310' y='340' fill='%23FF85A1' font-size='14'%3E★%3C/text%3E%3C/svg%3E");opacity:.85}
+.stApp{background:radial-gradient(circle,#FFF 50%,#FF85A1 100%)!important}
+.stApp::before{content:"";position:fixed;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='350' height='350'%3E%3Ctext x='20' y='40' fill='%23FF85A1' font-size='14'%3E✦%3C/text%3E%3Ctext x='180' y='30' fill='%23FFD166' font-size='10'%3E★%3C/text%3E%3Ctext x='300' y='70' fill='%23FFF' font-size='16'%3E✧%3C/text%3E%3Ctext x='90' y='130' fill='%23FFD166' font-size='13'%3E✦%3C/text%3E%3Ctext x='250' y='160' fill='%23FF85A1' font-size='9'%3E★%3C/text%3E%3Ctext x='40' y='240' fill='%23FFF' font-size='15'%3E✦%3C/text%3E%3Ctext x='140' y='270' fill='%23FF85A1' font-size='11'%3E✧%3C/text%3E%3Ctext x='310' y='220' fill='%23FFD166' font-size='15'%3E★%3C/text%3E%3Ctext x='200' y='320' fill='%23FFF' font-size='12'%3E✦%3C/text%3E%3Ctext x='70' y='330' fill='%23FFD166' font-size='10'%3E✧%3C/text%3E%3C/svg%3E");opacity:.85}
 .block-container{max-width:1600px;padding-top:2rem}
 </style>''', unsafe_allow_html=True)
 
@@ -30,17 +30,19 @@ def make_chart(df, title, cols):
     return (tp + tx).properties(title=title, height=480, background="transparent").interactive(), t
 
 if s:
-    chart1, table1 = make_chart(d1, "2021년 색상", s)
-    chart2, table2 = make_chart(d3, "2025년 색상", s)
+    c1, t1 = make_chart(d1, "2021년 색상", s)
+    c2, t2 = make_chart(d3, "2025년 색상", s)
     col1, col2 = st.columns(2)
-    with col1: st.altair_chart(chart1, use_container_width=True)
-    with col2: st.altair_chart(chart2, use_container_width=True)
+    with col1: st.altair_chart(c1, use_container_width=True)
+    with col2: st.altair_chart(c2, use_container_width=True)
     st.divider()
     st.markdown("### 📊 연도별 색상 데이터 비교")
     col1, col2 = st.columns(2)
     with col1:
         st.markdown("#### 2021년 데이터")
-        st.dataframe(table1[["항목","합계"] + s], hide_index=True, use_container_width=True)
+        st.dataframe(t1[["항목","합계"] + s], hide_index=True)
     with col2:
         st.markdown("#### 2025년 데이터")
-        st.dataframe(table2[["항목","합계"] + s], hide_index=True, use_container_width
+        st.dataframe(t2[["항목","합계"] + s], hide_index=True)
+else:
+    st.info("연령대를 선택해 주세요.")
