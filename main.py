@@ -3,7 +3,7 @@ import pandas as pd
 import altair as alt
 
 st.set_page_config(layout="wide")
-st.markdown('<style>.stApp{background:linear-gradient(135deg,#FFFFFF 0%,#FFE5EC 55%,#FFC2B4 100%)!important}</style>### 👘 유카타 분석 (1929~1930 & 2021·2025)', unsafe_allow_html=True)
+st.markdown('<style>.stApp{background:#FFFFFF!important}</style>### 👘 유카타 분석 (1929~1930 & 2021·2025)', unsafe_allow_html=True)
 
 e = {"20대":"🐰","30대":"🐱","40대":"🐻","50대":"🦊","60대":"🐼","1929년":"🏮","1930년":"🎐"}
 d1 = pd.DataFrame({"항목":["남색","검정","보라","핑크","하늘","파랑","빨강","흰색","초록"],"20대":[8,5,3,8,7,4,5,2,1],"30대":[12,7,6,6,5,5,4,2,2],"40대":[10,6,6,4,4,4,3,2,2],"50대":[7,4,4,2,2,2,2,1,1],"60대":[4,2,3,1,1,1,1,0,1]})
@@ -25,7 +25,7 @@ def plot(df, title, cols, g="연령대"):
         b = alt.Chart(ml).encode(x=alt.X("수치:Q", scale=alt.Scale(domain=[0, mx])), y=alt.Y("항목:N", sort=t["항목"].tolist(), scale=alt.Scale(paddingInner=0.35)), yOffset=alt.YOffset(f"{g}:N", sort=cols, scale=alt.Scale(padding=0.25)))
         tp = b.mark_bar(size=14, opacity=0.65, stroke="#fff", strokeDash=[3,2]).encode(color=alt.Color(f"{g}:N", scale=alt.Scale(range=["#FF9AA2","#FFDAC1","#B5EAD7","#C7CEEA","#E2F0CB"])))
         tx = b.mark_text(align="right", dx=-2, size=11, baseline="middle").encode(x="수치:Q", text="띠:N")
-        st.altair_chart((tp + tx).properties(title=title, height=1050, background="transparent").interactive(), use_container_width=True)
+        st.altair_chart((tp + tx).properties(title=title, height=1050, background="#FFFFFF").interactive(), use_container_width=True)
     with c2: st.dataframe(t[["항목", "합계"] + cols], hide_index=True, height=900)
     st.divider()
 
