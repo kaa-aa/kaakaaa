@@ -18,18 +18,20 @@ def plot(df, title, cols, g="연령대"):
     t["합계"] = t[cols].sum(axis=1)
     t = t.sort_values("합계", ascending=False)
     ml = t.melt(["항목", "합계"], cols, g, "수치")
-    ml["띠"] = ml.apply(lambda r: emo[r[g]] * int(r["수치"]), axis=1)
+    mx = max(ml["수치"].max(), 1)
+    n = max(1, int(38 / mx))
+    ml["띠"] = ml.apply(lambda r: emo[r[g]] * int(round(r["수치"] * n)), axis=1)
     c1, c2 = st.columns([3, 2])
     with c1:
         b = alt.Chart(ml).encode(
-            x="수치:Q",
+            x=alt.X("수치:Q", scale=alt.Scale(domain=[0, mx])),
             y=alt.Y("항목:N", sort=t["항목"].tolist(), scale=alt.Scale(paddingInner=0.35)),
             yOffset=alt.YOffset(f"{g}:N", sort=cols, scale=alt.Scale(padding=0.25))
         )
         tp = b.mark_bar(size=14, opacity=0.65, stroke="#fff", strokeDash=[3,2]).encode(
             color=alt.Color(f"{g}:N", scale=alt.Scale(range=["#FF9AA2","#FFDAC1","#B5EAD7","#C7CEEA","#E2F0CB"]))
         )
-        tx = b.mark_text(align="left", dx=2, size=12, baseline="middle").encode(x=alt.value(0), text="띠:N")
+        tx = b.mark_text(align="left", dx=2, size=11, baseline="middle").encode(x=alt.value(0), text="띠:N")
         st.altair_chart((tp + tx).properties(title=title, height=1050).interactive(), use_container_width=True)
     with c2: st.dataframe(t[["항목", "합계"] + cols], hide_index=True, height=900)
     st.divider()
@@ -40,5 +42,4 @@ if "1929" in m:
 else:
     s = st.sidebar.multiselect("연령대", ["20대", "30대", "40대", "50대", "60대"], default=["20대", "30대", "40대", "50대", "60대"])
     if s:
-        if "2021" in m: plot(d1, "2021년 색상", s); plot(d2, "2021년 무늬", s)
-        else: plot(d3, "2025년 색상", s)
+        if "2021" in m: plot(d1, "2021년 색상", s); plot(d2, "2021년 무늬
