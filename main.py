@@ -8,6 +8,18 @@ st.markdown('''<style>
   0%,100%{background-position:0 0;opacity:.7}
   50%{background-position:45px 60px;opacity:1}
 }
+@keyframes pop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}
+  15%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.1);
+  visibility:hidden}
+}
+.yk{
+  position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);
+  font-size:4.5rem;font-weight:800;color:#FF5D8F;
+  text-shadow:0 4px 20px rgba(255,133,161,.6);z-index:9999;
+  pointer-events:none;animation:pop 3s ease-in-out .3s forwards;opacity:0
+}
 [data-testid="stAppViewContainer"]{
   background:radial-gradient(circle,#FFF 50%,#FF85A1 100%)!important
 }
@@ -21,6 +33,10 @@ st.markdown('''<style>
   animation:tw 5s ease-in-out infinite
 }
 </style>''', unsafe_allow_html=True)
+
+if "ok" not in st.session_state:
+    st.session_state.ok = 1
+    st.markdown('<div class="yk">👘 유카타</div>', unsafe_allow_html=True)
 
 st.markdown("### 👘 유카타 색상 비교 (2021년 vs 2025년)")
 
