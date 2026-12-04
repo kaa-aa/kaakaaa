@@ -16,7 +16,7 @@ st.markdown(f'''<style>
 @keyframes seq{{0%{{content:"👘 유카타";opacity:0;transform:translate(-50%,-50%) scale(.8)}}7%,26%{{content:"👘 유카타";opacity:1;transform:translate(-50%,-50%) scale(1)}}32%{{content:"👘 유카타";opacity:0;transform:translate(-50%,-50%) scale(1.1)}}35%{{content:"📊 데이터 비교";opacity:0;transform:translate(-50%,-50%) scale(.8)}}42%,60%{{content:"📊 데이터 비교";opacity:1;transform:translate(-50%,-50%) scale(1)}}66%{{content:"📊 데이터 비교";opacity:0;transform:translate(-50%,-50%) scale(1.1)}}69%{{content:"✨ 해보자";opacity:0;transform:translate(-50%,-50%) scale(.8)}}76%,93%{{content:"✨ 해보자";opacity:1;transform:translate(-50%,-50%) scale(1)}}100%{{content:"✨ 해보자";opacity:0;transform:translate(-50%,-50%) scale(1.1);visibility:hidden}}}}
 @keyframes introL{{0%{{opacity:0;transform:translateX(-40px) scale(.9)}}12%,80%{{opacity:1;transform:translateX(0) scale(1)}}100%{{opacity:0;transform:translateX(-20px) scale(.95);visibility:hidden}}}}
 @keyframes walk{{0%{{right:-180px;opacity:0}}8%,92%{{opacity:.85}}100%{{right:105%;opacity:0}}}}
-[data-testid="stAppViewContainer"]::before{{content:"";position:fixed;bottom:25px;left:25px;width:430px;height:260px;pointer-events:none;z-index:99998;background:url("{intro_svg}") no-repeat left bottom/contain;animation:introL 6.5s ease-in-out forwards}}
+[data-testid="stAppViewContainer"]::before{{content:"";position:fixed;bottom:25px;left:280px;width:430px;height:260px;pointer-events:none;z-index:99998;background:url("{intro_svg}") no-repeat left bottom/contain;animation:introL 6.5s ease-in-out forwards}}
 [data-testid="stAppViewContainer"]::after{{content:"👘 유카타";position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);font-size:4.2rem;font-weight:800;color:#FF5D8F;white-space:nowrap;pointer-events:none;text-shadow:0 4px 20px rgba(255,133,161,.7);z-index:99999;animation:seq 7.2s ease-in-out forwards}}
 [data-testid="stMain"]::before{{content:"";position:fixed;top:-5px;left:-2%;width:104%;height:150px;pointer-events:none;z-index:2;background:url("{bell_svg}") repeat-x top left;transform-origin:top center;animation:sway 3.2s ease-in-out infinite}}
 [data-testid="stMain"]::after{{content:"";position:fixed;bottom:15px;right:-180px;width:150px;height:270px;pointer-events:none;z-index:1;background:url("{lady_svg}") no-repeat center/contain;animation:walk 14s linear infinite}}
@@ -27,28 +27,4 @@ st.markdown(f'''<style>
 
 st.markdown("### 👘 유카타 색상 비교 (2021년 vs 2025년)")
 d1 = pd.DataFrame({"항목":["남색","검정","보라","핑크","하늘","파랑","빨강","흰색","초록"],"20대":[8,5,3,8,7,4,5,2,1],"30대":[12,7,6,6,5,5,4,2,2],"40대":[10,6,6,4,4,4,3,2,2],"50대":[7,4,4,2,2,2,2,1,1],"60대":[4,2,3,1,1,1,1,0,1]})
-d3 = pd.DataFrame({"항목":["남색","검정","파랑","하늘","보라","흰색","초록","핑크","빨강"],"20대":[14,7,6,7,3,5,2,4,2],"30대":[18,8,7,6,5,4,3,2,1],"40대":[16,6,6,4,5,3,2,1,1],"50대":[11,4,4,2,3,1,1,0,0],"60대":[7,2,2,1,2,1,1,0,0]})
-cs = ["20대","30대","40대","50대","60대"]
-s = st.sidebar.multiselect("연령대 선택", cs, default=cs)
-
-def chart(df, tit, cols):
-    t = df.copy()
-    t["합계"] = t[cols].sum(axis=1)
-    t = t.sort_values("합계", ascending=False)
-    ml = t.melt(["항목","합계"], cols, "연령대", "수치")
-    mx = max(ml["수치"].max(), 1)
-    b = alt.Chart(ml).encode(x=alt.X("수치:Q", scale=alt.Scale(domain=[0, mx])), y=alt.Y("항목:N", sort=t["항목"].tolist(), title=None), yOffset=alt.YOffset("연령대:N", sort=cols))
-    tp = b.mark_bar(size=10, opacity=0.8, stroke="#fff", strokeDash=[3,2]).encode(color=alt.Color("연령대:N", scale=alt.Scale(domain=cols, range=["#FF9AA2","#FFDAC1","#B5EAD7","#C7CEEA","#E2F0CB"][:len(cols)])))
-    return tp.properties(title=tit, height=480, background="transparent").interactive(), t
-
-if s:
-    c1, t1 = chart(d1, "2021년 색상", s)
-    c2, t2 = chart(d3, "2025년 색상", s)
-    a, b = st.columns(2)
-    a.altair_chart(c1, use_container_width=True)
-    b.altair_chart(c2, use_container_width=True)
-    st.divider()
-    st.markdown("### 📊 연도별 색상 데이터 비교")
-    a, b = st.columns(2)
-    a.dataframe(t1[["항목","합계"] + s], hide_index=True)
-    b.dataframe(t2[["항목","합계"] + s], hide_index=True)
+d3 = pd.DataFrame({"항목":["남색","검정","파랑","하늘","보라","흰색","초
