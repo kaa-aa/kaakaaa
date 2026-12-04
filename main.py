@@ -1,3 +1,29 @@
+import streamlit as st
+import pandas as pd
+import altair as alt
+import streamlit.components.v1 as components
+
+st.set_page_config(layout="wide")
+
+lady = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 220'%3E%3Ccircle cx='60' cy='38' r='22' fill='%233B2820'/%3E%3Ccircle cx='60' cy='20' r='10' fill='%233B2820'/%3E%3Ccircle cx='70' cy='22' r='4' fill='%23FF5D8F'/%3E%3Ccircle cx='60' cy='42' r='16' fill='%23FFE5D9'/%3E%3Ccircle cx='54' cy='41' r='2' fill='%23222'/%3E%3Ccircle cx='66' cy='41' r='2' fill='%23222'/%3E%3Cpath d='M56,48 Q60,52 64,48' stroke='%23E63946' stroke-width='1.5' fill='none'/%3E%3Cpath d='M36,64 L84,64 L92,195 L28,195 Z' fill='%23FFC2D1'/%3E%3Cpath d='M48,64 L60,82 L72,64' fill='none' stroke='%23FFF' stroke-width='4'/%3E%3Cpath d='M22,66 L38,66 L38,125 L22,125 Z' fill='%23FFB3C6'/%3E%3Cpath d='M82,66 L98,66 L98,125 L82,125 Z' fill='%23FFB3C6'/%3E%3Crect x='34' y='96' width='52' height='22' rx='3' fill='%23E63946'/%3E%3Cpath d='M52,107 L68,107' stroke='%23FFD166' stroke-width='3'/%3E%3Cellipse cx='48' cy='202' rx='8' ry='4' fill='%23333'/%3E%3Cellipse cx='72' cy='202' rx='8' ry='4' fill='%23333'/%3E%3C/svg%3E"
+intro = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 230'%3E%3Cg transform='translate(5,10)'%3E%3Ccircle cx='60' cy='38' r='22' fill='%233B2820'/%3E%3Ccircle cx='60' cy='42' r='16' fill='%23FFE5D9'/%3E%3Ccircle cx='54' cy='41' r='2' fill='%23222'/%3E%3Ccircle cx='66' cy='41' r='2' fill='%23222'/%3E%3Cpath d='M36,64 L84,64 L92,195 L28,195 Z' fill='%23FFC2D1'/%3E%3Crect x='34' y='96' width='52' height='22' rx='3' fill='%23E63946'/%3E%3C/g%3E%3Cg transform='translate(115,18)'%3E%3Cpath d='M25,10 H245 Q260,10 260,25 V65 Q260,80 245,80 H45 L15,92 L25,72 V25 Q25,10 40,10 Z' fill='%23FFF' stroke='%23FF5D8F' stroke-width='3.5'/%3E%3Ctext x='142' y='52' text-anchor='middle' font-size='21' font-weight='800' fill='%23FF5D8F' font-family='sans-serif'%3E데이터 비교해볼까?%3C/text%3E%3C/g%3E%3C/svg%3E"
+bell = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='140'%3E%3Cline x1='30' y1='0' x2='30' y2='18' stroke='%23E63946' stroke-width='1.5'/%3E%3Cpath d='M12,42 Q12,18 30,18 Q48,18 48,42 Q48,54 42,58 L18,58 Q12,54 12,42 Z' fill='%23FF4D6D' fill-opacity='.7' stroke='%23D90429' stroke-width='1.5'/%3E%3Ccircle cx='30' cy='38' r='5' fill='%23FFF'/%3E%3Cline x1='30' y1='58' x2='30' y2='74' stroke='%23D90429'/%3E%3Crect x='22' y='74' width='16' height='44' fill='%23E63946'/%3E%3C/svg%3E"
+
+st.markdown(f'''<style>
+@keyframes sway{{0%,100%{{transform:rotate(-3.5deg)}}50%{{transform:rotate(3.5deg)}}}}
+@keyframes seq{{0%,35%{{content:"👘 유카타";opacity:1}}36%,68%{{content:"📊 데이터 비교";opacity:1}}69%,95%{{content:"✨ 해보자";opacity:1}}100%{{opacity:0;visibility:hidden}}}}
+@keyframes introL{{0%{{opacity:0}}15%,80%{{opacity:1}}100%{{opacity:0;visibility:hidden}}}}
+@keyframes walk{{0%{{right:-180px}}100%{{right:105%}}}}
+[data-testid="stAppViewContainer"]::before{{content:"";position:fixed;bottom:25px;left:280px;width:430px;height:260px;pointer-events:none;z-index:99998;background:url("{intro}") no-repeat left bottom/contain;animation:introL 6.5s forwards}}
+[data-testid="stAppViewContainer"]::after{{content:"👘 유카타";position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);font-size:4.2rem;font-weight:800;color:#FF5D8F;pointer-events:none;z-index:99999;animation:seq 7.2s forwards}}
+[data-testid="stMain"]::before{{content:"";position:fixed;top:-5px;left:-2%;width:104%;height:140px;pointer-events:none;z-index:2;background:url("{bell}") repeat-x top left;transform-origin:top center;animation:sway 3s ease-in-out infinite}}
+[data-testid="stMain"]::after{{content:"";position:fixed;bottom:15px;right:-180px;width:150px;height:270px;pointer-events:none;z-index:1;background:url("{lady}") no-repeat center/contain;animation:walk 14s linear infinite}}
+[data-testid="stAppViewContainer"]{{background:radial-gradient(circle,#FFF 50%,#FF85A1 100%)!important}}
+[data-testid="stMain"]>div:first-child{{max-width:100%!important;padding:4.5rem 3rem 5rem!important}}
+</style>''', unsafe_allow_html=True)
+
+st.markdown("### 👘 유카타 색상 비교 (2021년 vs 2025년)")
+d1 = pd.DataFrame({"항목":["남색","검정","보라","핑크","하늘","파랑","빨강","흰색","초록"],"20대":[8,5,3,8,7,4,5,2,1],"30대":[12,7,6,6,5,5,4,2,2],"40대":[10,6,6,4,4,4,3,2,2],"50대":[7,4,4,2,2,2,2,1,1],"60대":[4,2,3,1,1,1,1,0,1]})
 d3 = pd.DataFrame({"항목":["남색","검정","파랑","하늘","보라","흰색","초록","핑크","빨강"],"20대":[14,7,6,7,3,5,2,4,2],"30대":[18,8,7,6,5,4,3,2,1],"40대":[16,6,6,4,5,3,2,1,1],"50대":[11,4,4,2,3,1,1,0,0],"60대":[7,2,2,1,2,1,1,0,0]})
 cs = ["20대","30대","40대","50대","60대"]
 s = st.sidebar.multiselect("연령대 선택", cs, default=cs)
