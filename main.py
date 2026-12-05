@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import altair as alt
+import streamlit.components.v1 as components
 
 st.set_page_config(layout="wide")
 
@@ -15,15 +16,11 @@ st.markdown(f'''<style>
 @keyframes fadeOut{{0%,88%{{opacity:1;visibility:visible}}100%{{opacity:0;visibility:hidden}}}}
 @keyframes spin{{0%{{transform:rotate(0deg)}}100%{{transform:rotate(360deg)}}}}
 @keyframes bar{{0%{{width:0%}}100%{{width:100%}}}}
-@keyframes seq{{0%,35%{{content:"👘 유카타";opacity:1}}36%,68%{{content:"📊 데이터 비교";opacity:1}}69%,95%{{content:"✨ 해보자";opacity:1}}100%{{opacity:0;visibility:hidden}}}}
-@keyframes introL{{0%{{opacity:0}}15%,80%{{opacity:1}}100%{{opacity:0;visibility:hidden}}}}
 @keyframes walk{{0%{{right:-180px;opacity:0}}8%,92%{{opacity:.85}}100%{{right:105%;opacity:0}}}}
 #ld{{position:fixed;inset:0;z-index:999999;background:radial-gradient(circle,#FFF 35%,#FFC2D1 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:fadeOut 5s ease-in-out forwards;pointer-events:none}}
 .sp{{width:64px;height:64px;border:6px solid #FFE5EC;border-top-color:#FF5D8F;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:18px}}
 .pb{{width:260px;height:12px;background:#FFE5EC;border-radius:99px;overflow:hidden;margin-top:14px}}
 .pf{{height:100%;background:linear-gradient(90deg,#FF85A1,#E63946);animation:bar 4.6s ease-out forwards}}
-[data-testid="stAppViewContainer"]::before{{content:"";position:fixed;bottom:25px;left:280px;width:430px;height:260px;pointer-events:none;z-index:99998;background:url("{intro}") no-repeat left bottom/contain;animation:introL 6.5s 5s both}}
-[data-testid="stAppViewContainer"]::after{{content:"👘 유카타";position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);font-size:4.2rem;font-weight:800;color:#FF5D8F;text-shadow:0 4px 20px rgba(255,133,161,.7);pointer-events:none;z-index:99999;animation:seq 7.2s 5s both}}
 [data-testid="stMain"]::before{{content:"";position:fixed;top:-5px;left:-2%;width:104%;height:150px;pointer-events:none;z-index:2;background:url("{bell}") repeat-x top left;transform-origin:top center;animation:sway 3.2s ease-in-out infinite}}
 [data-testid="stMain"]::after{{content:"";position:fixed;bottom:15px;right:-180px;width:150px;height:270px;pointer-events:none;z-index:1;background:url("{lady}") no-repeat center/contain;animation:walk 14s linear infinite}}
 [data-testid="stAppViewContainer"]{{background:radial-gradient(circle,#FFF 50%,#FF85A1 100%)!important}}
@@ -59,3 +56,69 @@ if s:
     a, b = st.columns(2)
     a.dataframe(t1[["항목","합계"] + s], hide_index=True)
     b.dataframe(t2[["항목","합계"] + s], hide_index=True)
+
+components.html("""<script>
+const p = window.parent.document;
+if (!p.getElementById('tt')) {
+  const o = p.createElement('div');
+  o.id = 'tt';
+  o.style.cssText = 'position:fixed;inset:0;z-index:999998;background:rgba(255,240,245,.96);display:none;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif';
+  o.innerHTML = `<h2 style="color:#FF5D8F;margin:0 0 6px">👘 유카타 테트리스</h2>
+  <p style="color:#555;margin:0 0 10px;font-size:14px">← → 이동 | ↑ 회전 | ↓ 내리기 · 점수: <b id="sc" style="color:#E63946">0</b></p>
+  <canvas id="cv" width="240" height="400" style="border:4px solid #FF5D8F;border-radius:14px;background:#FFF"></canvas>
+  <button id="go" style="margin-top:12px;padding:9px 22px;border:none;border-radius:99px;background:#FF5D8F;color:#FFF;font-weight:800;font-size:15px;cursor:pointer">데이터 창 바로 보기 👘</button>`;
+  p.body.appendChild(o);
+  const c = o.querySelector('#cv'), x = c.getContext('2d'), sc = o.querySelector('#sc');
+  const W = 10, H = 16, S = 24, cols = ['#2B2D42','#7209B7','#FF5D8F','#4CC9F0','#4361EE','#E63946','#2A9D8F'];
+  const shp = [[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]]];
+  let bd = Array.from({length:H},()=>Array(W).fill(0)), cur, pts = 0, run = false;
+  function tile(gx, gy, v) {
+    const px = gx*S, py = gy*S, cl = cols[v-1], fem = v%2===1;
+    x.fillStyle = '#FFF0F5'; x.fillRect(px+1, py+1, S-2, S-2);
+    x.fillStyle = '#3B2820'; x.beginPath(); x.arc(px+12, py+6, 4.5, 0, 7); x.fill();
+    if (fem) { x.beginPath(); x.arc(px+12, py+2, 2.5, 0, 7); x.fill(); x.fillStyle='#FF5D8F'; x.fillRect(px+14,py+2,2,2); }
+    x.fillStyle = '#FFE5D9'; x.beginPath(); x.arc(px+12, py+7, 3.3, 0, 7); x.fill();
+    x.fillStyle = cl; x.beginPath(); x.moveTo(px+6,py+11); x.lineTo(px+18,py+11); x.lineTo(px+20,py+22); x.lineTo(px+4,py+22); x.fill();
+    x.strokeStyle = '#FFF'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(px+9,py+11); x.lineTo(px+12,py+15); x.lineTo(px+15,py+11); x.stroke();
+    x.fillStyle = '#FFD166'; x.fillRect(px+6, py+15, 12, 2.5);
+  }
+  function spawn() {
+    const i = Math.floor(Math.random()*shp.length);
+    cur = {m:shp[i], x:3, y:0, v:i+1};
+    if (hit(cur.m, cur.x, cur.y)) { run = false; setTimeout(()=>o.remove(), 600); }
+  }
+  function hit(m, ox, oy) {
+    return m.some((r,dy)=>r.some((v,dx)=>v && (ox+dx<0 || ox+dx>=W || oy+dy>=H || (oy+dy>=0 && bd[oy+dy][ox+dx]))));
+  }
+  function draw() {
+    x.clearRect(0, 0, 240, 400);
+    bd.forEach((r,y)=>r.forEach((v,cx)=>v && tile(cx,y,v)));
+    if (cur) cur.m.forEach((r,dy)=>r.forEach((v,dx)=>v && tile(cur.x+dx, cur.y+dy, cur.v)));
+  }
+  function drop() {
+    if (!run) return;
+    if (!hit(cur.m, cur.x, cur.y+1)) cur.y++;
+    else {
+      cur.m.forEach((r,dy)=>r.forEach((v,dx)=>{ if(v && cur.y+dy>=0) bd[cur.y+dy][cur.x+dx]=cur.v; }));
+      bd = bd.filter(r=>r.some(v=>!v));
+      const cln = H - bd.length;
+      if (cln) { pts += cln*100; sc.innerText = pts; while(bd.length<H) bd.unshift(Array(W).fill(0)); }
+      spawn();
+    }
+    draw();
+  }
+  window.parent.addEventListener('keydown', e => {
+    if (!run) return;
+    if (e.key==='ArrowLeft' && !hit(cur.m, cur.x-1, cur.y)) cur.x--;
+    else if (e.key==='ArrowRight' && !hit(cur.m, cur.x+1, cur.y)) cur.x++;
+    else if (e.key==='ArrowDown') drop();
+    else if (e.key==='ArrowUp') {
+      const rot = cur.m[0].map((_,i)=>cur.m.map(r=>r[i]).reverse());
+      if (!hit(rot, cur.x, cur.y)) cur.m = rot;
+    }
+    if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) { e.preventDefault(); draw(); }
+  });
+  o.querySelector('#go').onclick = () => { run = false; o.remove(); };
+  setTimeout(() => { o.style.display = 'flex'; run = true; spawn(); draw(); setInterval(drop, 550); }, 5000);
+}
+</script>""", height=0)
