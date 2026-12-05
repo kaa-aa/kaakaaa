@@ -1,7 +1,6 @@
 import streamlit as st
 import pandas as pd
 import altair as alt
-import streamlit.components.v1 as components
 
 st.set_page_config(layout="wide")
 
@@ -11,16 +10,24 @@ bell = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180'
 
 st.markdown(f'''<style>
 @keyframes sway{{0%,100%{{transform:rotate(-3.5deg)}}50%{{transform:rotate(3.5deg)}}}}
+@keyframes fadeOut{{0%,88%{{opacity:1;visibility:visible}}100%{{opacity:0;visibility:hidden}}}}
+@keyframes spin{{0%{{transform:rotate(0deg)}}100%{{transform:rotate(360deg)}}}}
+@keyframes bar{{0%{{width:0%}}100%{{width:100%}}}}
 @keyframes seq{{0%,35%{{content:"👘 유카타";opacity:1}}36%,68%{{content:"📊 데이터 비교";opacity:1}}69%,95%{{content:"✨ 해보자";opacity:1}}100%{{opacity:0;visibility:hidden}}}}
 @keyframes introL{{0%{{opacity:0}}15%,80%{{opacity:1}}100%{{opacity:0;visibility:hidden}}}}
 @keyframes walk{{0%{{right:-180px}}100%{{right:105%}}}}
-[data-testid="stAppViewContainer"]::before{{content:"";position:fixed;bottom:25px;left:280px;width:430px;height:260px;pointer-events:none;z-index:99998;background:url("{intro}") no-repeat left bottom/contain;animation:introL 6.5s forwards}}
-[data-testid="stAppViewContainer"]::after{{content:"👘 유카타";position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);font-size:4.2rem;font-weight:800;color:#FF5D8F;pointer-events:none;z-index:99999;animation:seq 7.2s forwards}}
+#ld{{position:fixed;inset:0;z-index:999999;background:radial-gradient(circle,#FFF 35%,#FFC2D1 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:fadeOut 5s ease-in-out forwards;pointer-events:none}}
+.sp{{width:64px;height:64px;border:6px solid #FFE5EC;border-top-color:#FF5D8F;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:18px}}
+.pb{{width:260px;height:12px;background:#FFE5EC;border-radius:99px;overflow:hidden;margin-top:14px}}
+.pf{{height:100%;background:linear-gradient(90deg,#FF85A1,#E63946);animation:bar 4.6s ease-out forwards}}
+[data-testid="stAppViewContainer"]::before{{content:"";position:fixed;bottom:25px;left:280px;width:430px;height:260px;pointer-events:none;z-index:99998;background:url("{intro}") no-repeat left bottom/contain;animation:introL 6.5s 5s both}}
+[data-testid="stAppViewContainer"]::after{{content:"👘 유카타";position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);font-size:4.2rem;font-weight:800;color:#FF5D8F;pointer-events:none;z-index:99999;animation:seq 7.2s 5s both}}
 [data-testid="stMain"]::before{{content:"";position:fixed;top:-5px;left:-2%;width:104%;height:140px;pointer-events:none;z-index:2;background:url("{bell}") repeat-x top left;transform-origin:top center;animation:sway 3s ease-in-out infinite}}
 [data-testid="stMain"]::after{{content:"";position:fixed;bottom:15px;right:-180px;width:150px;height:270px;pointer-events:none;z-index:1;background:url("{lady}") no-repeat center/contain;animation:walk 14s linear infinite}}
 [data-testid="stAppViewContainer"]{{background:radial-gradient(circle,#FFF 50%,#FF85A1 100%)!important}}
 [data-testid="stMain"]>div:first-child{{max-width:100%!important;padding:4.5rem 3rem 5rem!important}}
-</style>''', unsafe_allow_html=True)
+</style>
+<div id="ld"><div class="sp"></div><div style="font-size:1.6rem;font-weight:800;color:#FF5D8F">👘 유카타 데이터 불러오는 중...</div><div class="pb"><div class="pf"></div></div></div>''', unsafe_allow_html=True)
 
 st.markdown("### 👘 유카타 색상 비교 (2021년 vs 2025년)")
 d1 = pd.DataFrame({"항목":["남색","검정","보라","핑크","하늘","파랑","빨강","흰색","초록"],"20대":[8,5,3,8,7,4,5,2,1],"30대":[12,7,6,6,5,5,4,2,2],"40대":[10,6,6,4,4,4,3,2,2],"50대":[7,4,4,2,2,2,2,1,1],"60대":[4,2,3,1,1,1,1,0,1]})
@@ -49,39 +56,3 @@ if s:
     a, b = st.columns(2)
     a.dataframe(t1[["항목","합계"] + s], hide_index=True)
     b.dataframe(t2[["항목","합계"] + s], hide_index=True)
-
-components.html("""<script>
-const p = window.parent.document;
-if (!p.getElementById('mz')) {
-  const o = p.createElement('div');
-  o.id = 'mz';
-  o.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(255,240,245,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif';
-  o.innerHTML = `<h2 style="color:#FF5D8F;margin:0 0 8px">👘 미로를 통과해 데이터 창으로 들어가자!</h2><p id="msg" style="color:#555;margin:0 0 12px;font-weight:bold">START에 마우스를 올린 뒤 좁은 흰색 길을 따라 GOAL까지 이동하세요!</p><canvas id="cv" width="480" height="340" style="border:4px solid #FF5D8F;border-radius:16px;background:#FFF;cursor:crosshair"></canvas>`;
-  p.body.appendChild(o);
-  const c = o.querySelector('#cv'), x = c.getContext('2d'), m = o.querySelector('#msg');
-  let on = false;
-  const path = [[15,20,125,28],[112,20,28,120],[45,112,95,28],[45,112,28,110],[45,194,165,28],[182,70,28,152],[182,70,115,28],[269,70,28,185],[200,227,97,28],[200,227,28,85],[200,284,165,28],[337,140,28,172],[337,140,128,28],[112,70,50,26],[269,145,50,26],[337,225,55,26]];
-  function draw() {
-    x.fillStyle = '#FFE5EC'; x.fillRect(0, 0, 480, 340);
-    x.fillStyle = '#FFF';
-    path.forEach(r => x.fillRect(r[0], r[1], r[2], r[3]));
-    x.fillStyle = '#FF5D8F'; x.fillRect(15, 20, 44, 28);
-    x.fillStyle = '#06D6A0'; x.fillRect(421, 140, 44, 28);
-    x.fillStyle = '#FFF'; x.font = 'bold 11px sans-serif';
-    x.fillText('START', 18, 38); x.fillText('GOAL', 427, 158);
-  }
-  draw();
-  c.onmousemove = e => {
-    const r = c.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
-    if (px >= 15 && px <= 59 && py >= 20 && py <= 48) { on = true; m.innerText = '출발! 꺾이는 길과 막다른 길에 주의하세요!'; }
-    if (on) {
-      const d = x.getImageData(px, py, 1, 1).data;
-      if (d[0] === 255 && d[1] === 229 && d[2] === 236) { on = false; m.innerText = '앗, 벽에 닿았어요! START부터 다시 도전하세요!'; draw(); }
-      else {
-        x.fillStyle = '#FF85A1'; x.beginPath(); x.arc(px, py, 2.5, 0, 7); x.fill();
-        if (px >= 421 && px <= 465 && py >= 140 && py <= 168) { m.innerText = '클리어! 데이터 창으로 입장합니다...'; setTimeout(() => o.remove(), 400); }
-      }
-    }
-  };
-}
-</script>""", height=0)
